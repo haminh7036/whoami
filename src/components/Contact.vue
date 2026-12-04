@@ -114,7 +114,7 @@ onUnmounted(() => {
 
       <div class="lg:col-span-7 min-w-0">
         <div
-          class="hidden sm:grid grid-cols-12 gap-4 pb-3 border-b border-[var(--color-ink)] text-xs font-medium text-[var(--color-muted)]"
+          class="hidden sm:grid grid-cols-12 gap-4 pb-3 px-2 border-b border-[var(--color-ink)] text-xs font-medium text-[var(--color-muted)]"
         >
           <span class="col-span-1">#</span>
           <span class="col-span-4">Channel</span>
@@ -122,9 +122,7 @@ onUnmounted(() => {
           <span class="col-span-2 text-right">Action</span>
         </div>
 
-        <div
-          class="border-t sm:border-t-0 border-[var(--color-ink)] divide-y divide-[var(--color-rule)] border-b border-b-[var(--color-rule)]"
-        >
+        <div class="border-t sm:border-t-0 border-[var(--color-ink)]">
           <template v-for="(row, idx) in contactRows" :key="row.id">
             <a
               v-if="row.href"
@@ -132,7 +130,7 @@ onUnmounted(() => {
               :target="row.external ? '_blank' : undefined"
               :rel="row.external ? 'noopener noreferrer' : undefined"
               :data-testid="`contact-row-${idx}`"
-              class="grid grid-cols-12 gap-3 sm:gap-4 items-center min-h-[52px] py-3 px-2 -mx-2 text-left no-underline hover:bg-[var(--color-paper-2)] transition-colors"
+              class="grid grid-cols-12 gap-3 sm:gap-4 items-center min-h-[52px] py-3 px-2 border-b border-[var(--color-rule)] text-left no-underline hover:bg-[var(--color-paper-2)] transition-colors"
             >
               <span
                 class="col-span-2 sm:col-span-1 text-xs font-medium num text-[var(--color-muted)]"
@@ -161,7 +159,7 @@ onUnmounted(() => {
               v-else
               type="button"
               :data-testid="`contact-row-${idx}`"
-              class="w-[calc(100%+1rem)] grid grid-cols-12 gap-3 sm:gap-4 items-center min-h-[52px] py-3 px-2 -mx-2 text-left bg-transparent border-0 cursor-pointer hover:bg-[var(--color-paper-2)] transition-colors"
+              class="w-full grid grid-cols-12 gap-3 sm:gap-4 items-center min-h-[52px] py-3 px-2 border-x-0 border-t-0 border-b border-[var(--color-rule)] text-left bg-transparent cursor-pointer hover:bg-[var(--color-paper-2)] transition-colors"
               @click="triggerRow(idx)"
             >
               <span

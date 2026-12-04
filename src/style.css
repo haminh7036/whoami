@@ -24,32 +24,34 @@
   font-synthesis: none;
 }
 
-.proof-surface {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--color-paper);
-}
+@layer components {
+  .proof-surface {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-paper);
+  }
 
-.proof-surface::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    var(--grain), radial-gradient(circle at 1px 1px, var(--color-dot) 1px, transparent 1.35px);
-  background-size:
-    160px 160px,
-    24px 24px;
-}
+  .proof-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      var(--grain), radial-gradient(circle at 1px 1px, var(--color-dot) 1px, transparent 1.35px);
+    background-size:
+      160px 160px,
+      24px 24px;
+  }
 
-.proof-surface--fade::before {
-  mask-image: linear-gradient(
-    to bottom,
-    var(--color-ink) 0%,
-    var(--color-ink) 78%,
-    transparent 100%
-  );
+  .proof-surface--fade::before {
+    mask-image: linear-gradient(
+      to bottom,
+      var(--color-ink) 0%,
+      var(--color-ink) 78%,
+      transparent 100%
+    );
+  }
 }
 
 /* Eight 1px corner crop marks on printed sheets, plates, cards, and controls */

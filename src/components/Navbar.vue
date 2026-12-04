@@ -84,9 +84,8 @@ function onNavClick(idx, e) {
         </button>
 
         <a
-          href="#contact"
+          :href="profile.socials.email"
           class="hidden md:inline-flex items-center min-h-[44px] px-4 text-sm font-medium text-[var(--color-ink)] border border-[var(--color-ink)] rounded-[2px] bg-[var(--color-paper-hi)] hover:bg-[var(--color-paper-2)] no-underline transition-colors whitespace-nowrap shrink-0"
-          @click="onNavClick(4, $event)"
         >
           Email
         </a>
