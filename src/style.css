@@ -1,70 +1,259 @@
+/* Hallmark · shape: marquee hero · genre: editorial · theme: Studio (deal 3/3, seed personal-portfolio-backend-engineer-3db7·78f681a7·2026-12-04·r0) · redesign: full · job: hire · draw: d4322d · modes: light+dark
+ * hero: corridor · nav: edge-aligned · footer: mast · imagery: portrait · signature: measured wordmark proof sheet with live font metrics
+ * axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 · weakest: S, backend portfolio has one portrait photo and no UI photos; paired active project sheet with verified migration figures */
+/* Hallmark · dropped chapter-track, top-scroll-progress, bottom-scroll-progress, active-chapter-dot, chapter-counter, footer-next-label, goToChapter · replaced horizontal 5-chapter scroll-charge track with standard vertical scroll sections */
+
 @import 'tailwindcss';
+@import './tokens.css';
+@import './base.css' layer(base);
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *, .dark, .dark *));
 
-@layer base {
-  :root {
-    --bg-main: #f6f5f1;
-    --bg-surface: #efece6;
-    --border-main: #e2dfd7;
-    --border-strong: #141413;
-    --text-main: #141413;
-    --text-muted: #5c5a54;
-    --text-faint: #9e9c94;
-    --accent-primary: #c84b31;
-  }
+.page-wrap {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
 
-  .dark {
-    --bg-main: #111110;
-    --bg-surface: #1a1917;
-    --border-main: #262522;
-    --border-strong: #eceae4;
-    --text-main: #eceae4;
-    --text-muted: #a09d96;
-    --text-faint: #6e6c66;
-    --accent-primary: #e05a40;
-  }
+.font-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-optical-sizing: auto;
+  font-synthesis: none;
+}
 
-  html,
-  body {
-    height: 100dvh;
-    overflow: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
+.proof-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-paper);
+}
 
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
-  }
+.proof-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    var(--grain), radial-gradient(circle at 1px 1px, var(--color-dot) 1px, transparent 1.35px);
+  background-size:
+    160px 160px,
+    24px 24px;
+}
 
-  body {
-    font-family:
-      'Plus Jakarta Sans',
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      sans-serif;
-    background-color: var(--bg-main);
-    color: var(--text-main);
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
-  }
+.proof-surface--fade::before {
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-ink) 0%,
+    var(--color-ink) 78%,
+    transparent 100%
+  );
+}
 
-  code,
-  pre,
-  .font-mono {
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+/* Eight 1px corner crop marks on printed sheets, plates, cards, and controls */
+.crop {
+  position: relative;
+  --l: 8px;
+  --o: 10px;
+}
+
+.crop--sm {
+  --l: 6px;
+  --o: 7px;
+}
+
+.crop::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--o));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-mark), var(--color-mark)) 0 var(--o) / var(--l) 1px no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) var(--o) 0 / 1px var(--l) no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) 100% var(--o) / var(--l) 1px no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) calc(100% - var(--o)) 0 / 1px var(--l)
+      no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) 0 calc(100% - var(--o)) / var(--l) 1px
+      no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) var(--o) 100% / 1px var(--l) no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) 100% calc(100% - var(--o)) / var(--l) 1px
+      no-repeat,
+    linear-gradient(var(--color-mark), var(--color-mark)) calc(100% - var(--o)) 100% / 1px var(--l)
+      no-repeat;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.sheet {
+  background: var(--color-paper-hi);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* Studio printed button control: 1px outer ink rule, 2px inset hairline, corner crop marks */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: 2px;
+  background: var(--color-paper-hi);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-ink) 28%, transparent);
+  pointer-events: none;
+}
+
+.btn:hover {
+  background: var(--color-paper-2);
+}
+
+.btn.crop:hover::before {
+  transform: scale(1.035);
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-ink);
+}
+
+.btn--primary::after {
+  border-color: color-mix(in oklab, var(--color-accent-ink) 32%, transparent);
+}
+
+.btn--primary:hover {
+  background: color-mix(in oklab, var(--color-accent) 88%, var(--color-paper-hi));
+}
+
+.studio-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  transition:
+    text-decoration-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+.studio-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+
+.section-band {
+  padding-block: var(--section-gap-s);
+}
+
+.workstation-band {
+  background: var(--band-dark-ground);
+  color: var(--band-dark-ink);
+}
+
+.guide-rule {
+  height: var(--rule-hair);
+  background: var(--color-guide);
+}
+
+.guide-clear-box {
+  background: var(--color-guide-soft);
+  border: var(--rule-hair) dashed var(--color-guide);
+}
+
+.reg-target {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: var(--rule-hair) solid var(--color-mark);
+  border-radius: 9999px;
+}
+
+.reg-target::before,
+.reg-target::after {
+  content: '';
+  position: absolute;
+  background: var(--color-mark);
+}
+
+.reg-target::before {
+  left: -5px;
+  right: -5px;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.reg-target::after {
+  top: -5px;
+  bottom: -5px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-md);
+  top: var(--space-sm);
+  z-index: var(--z-tooltip);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-radius: 2px;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (max-width: 40rem) {
+  .crop {
+    --o: 7px;
+    --l: 6px;
   }
 }
 
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
+@media print {
+  .proof-surface::before,
+  .crop::before,
+  .no-print {
+    display: none !important;
+  }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+  .sheet {
+    box-shadow: none !important;
+  }
+
+  .section-band {
+    padding-block: 32px !important;
+    break-inside: avoid;
+  }
 }

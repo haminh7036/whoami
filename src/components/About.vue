@@ -1,127 +1,141 @@
 <script setup>
-import { watchEffect } from 'vue'
+import { computed } from 'vue'
+import { ArrowUpRight } from '@lucide/vue'
+import { profile } from '../data/portfolio.js'
 import { useI18n } from '../composables/useI18n.js'
-import { useNavigation } from '../composables/useNavigation.js'
 
 const { t } = useI18n()
-const { activeChapter, activeItemIndex, setChapterItemCount, setChapterItemIndex } = useNavigation()
 
-const CHAPTER_IDX = 1
-
-watchEffect(() => {
-  setChapterItemCount(CHAPTER_IDX, t.value.experience.items.length)
-})
-
-function selectExperience(idx) {
-  setChapterItemIndex(CHAPTER_IDX, idx)
-}
+const verifiedFigures = computed(() => [
+  { value: '5+', label: 'Years production backend' },
+  { value: '60+', label: 'Production batch jobs' },
+  { value: '1M+', label: 'SKUs processed in MySQL' },
+  { value: '2', label: 'Merged Laravel Telescope PRs' }
+])
 </script>
 
 <template>
   <section
-    aria-label="Experience"
-    class="min-h-full lg:h-full max-w-[1440px] mx-auto px-4 sm:px-12 grid grid-cols-1 lg:grid-cols-12"
+    id="about"
+    aria-label="About"
+    class="section-band bg-[var(--color-paper)] border-b border-[var(--color-rule)]"
   >
-    <!-- Left Column (Cols 1-5): Biography & Open Source Ethos -->
-    <div
-      class="lg:col-span-5 py-8 lg:py-12 lg:pr-10 lg:border-r border-[var(--border-main)] flex flex-col justify-between gap-8"
-    >
-      <div class="space-y-5">
-        <p class="font-mono text-xs tracking-[0.14em] uppercase text-[var(--text-muted)]">
-          02 / EXPERIENCE &amp; BACKGROUND
-        </p>
-
-        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)]">
-          {{ t.about.heading }}
-        </h2>
-
-        <div class="space-y-4 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed pt-1">
-          <p>{{ t.about.p1 }}</p>
-          <p>{{ t.about.p2 }}</p>
-        </div>
-      </div>
-
-      <!-- Motivation & Open Source Section -->
-      <div class="pt-6 border-t border-[var(--border-main)] space-y-2">
-        <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent-primary)]">
-          {{ t.about.coreValuesTitle }}
-        </div>
-        <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-          {{ t.about.coreValues }}
-        </p>
-      </div>
-    </div>
-
-    <!-- Right Column (Cols 6-12): Indexed Career Timeline -->
-    <div class="lg:col-span-7 py-8 lg:py-12 lg:pl-12 flex flex-col justify-between">
-      <div class="space-y-2">
-        <div
-          class="flex items-center justify-between pb-3 border-b border-[var(--border-strong)] font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--text-faint)]"
-        >
-          <span>INDEX / ROLE &amp; ORGANIZATION</span>
-          <span>PERIOD / REF</span>
-        </div>
-
-        <div class="divide-y divide-[var(--border-main)]">
-          <article
-            v-for="(exp, idx) in t.experience.items"
-            :key="exp.hash"
-            :data-testid="`exp-row-${idx}`"
-            class="relative py-5 px-4 transition-colors cursor-pointer"
-            :class="
-              activeChapter === CHAPTER_IDX && activeItemIndex === idx
-                ? 'bg-[var(--bg-surface)]'
-                : 'hover:bg-[var(--bg-surface)]/50'
-            "
-            @click="selectExperience(idx)"
-          >
-            <!-- Left 3px Terracotta Active Indicator -->
-            <div
-              v-if="activeChapter === CHAPTER_IDX && activeItemIndex === idx"
-              class="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--accent-primary)]"
-            ></div>
-
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <div class="flex items-baseline gap-4">
-                <span
-                  class="font-mono text-xs font-bold"
-                  :class="
-                    activeChapter === CHAPTER_IDX && activeItemIndex === idx
-                      ? 'text-[var(--accent-primary)]'
-                      : 'text-[var(--text-faint)]'
-                  "
-                >
-                  0{{ idx + 1 }}
-                </span>
-                <h3 class="text-base sm:text-lg font-bold text-[var(--text-main)]">
-                  {{ exp.role }}
-                  <span class="font-normal text-[var(--text-muted)]">· {{ exp.company }}</span>
-                </h3>
-              </div>
-
-              <div class="font-mono text-xs text-[var(--text-muted)]">
-                <span>{{ exp.period }}</span>
-                <span class="text-[var(--text-faint)] ml-2">#{{ exp.hash }}</span>
-              </div>
+    <div class="page-wrap">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+        <!-- Natural-colour portrait plate with crop marks and 1:1 ratio redline -->
+        <figure class="lg:col-span-4 m-0 max-w-[280px]">
+          <div class="flex items-stretch gap-3">
+            <div class="crop sheet p-2 flex-1 min-w-0">
+              <img
+                :src="profile.avatar"
+                :alt="profile.name"
+                width="256"
+                height="256"
+                class="w-full aspect-square object-cover rounded-[2px]"
+                loading="eager"
+              />
             </div>
+            <div
+              aria-hidden="true"
+              class="flex flex-col items-center justify-between py-1 shrink-0"
+            >
+              <span class="w-2 h-[1px] bg-[var(--color-guide)]"></span>
+              <span class="flex-1 w-[1px] bg-[var(--color-guide)] my-1"></span>
+              <span class="text-xs font-medium text-[var(--color-muted)] num py-1">1:1</span>
+              <span class="flex-1 w-[1px] bg-[var(--color-guide)] my-1"></span>
+              <span class="w-2 h-[1px] bg-[var(--color-guide)]"></span>
+            </div>
+          </div>
+          <figcaption class="mt-4 text-xs font-medium text-[var(--color-muted)] space-y-0.5">
+            <div class="text-[var(--color-ink)]">{{ profile.name }}, {{ profile.handle }}</div>
+            <div>{{ t.hero.location }}</div>
+          </figcaption>
+        </figure>
 
-            <p class="mt-2.5 pl-8 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-              {{ exp.description }}
+        <!-- Biography & open-source record -->
+        <div class="lg:col-span-8 space-y-6 min-w-0">
+          <div class="flex items-baseline gap-4 min-w-0">
+            <span
+              class="text-xs font-medium num text-[var(--color-muted)] shrink-0"
+              aria-hidden="true"
+            >
+              01
+            </span>
+            <h2 class="text-[var(--color-ink)]">{{ t.about.heading }}</h2>
+          </div>
+
+          <div class="space-y-4 text-base leading-[1.65] text-[var(--color-ink-2)] max-w-[62ch]">
+            <p>{{ t.about.p1 }}</p>
+            <p>{{ t.about.p2 }}</p>
+          </div>
+
+          <div class="pt-6 border-t border-[var(--color-rule)] space-y-3 max-w-[62ch]">
+            <div class="text-sm font-medium text-[var(--color-ink)]">
+              {{ t.about.coreValuesTitle }}
+            </div>
+            <p class="text-sm leading-[1.6] text-[var(--color-ink-2)]">
+              {{ t.about.coreValues }}
             </p>
-          </article>
+            <div class="flex flex-wrap items-center gap-6 pt-1 text-sm font-medium">
+              <a
+                href="https://github.com/laravel/telescope/pull/1669"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="studio-link inline-flex items-center gap-1 min-h-[44px] text-[var(--color-ink)] num"
+              >
+                <span>Telescope PR #1669</span>
+                <ArrowUpRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/laravel/telescope/pull/1671"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="studio-link inline-flex items-center gap-1 min-h-[44px] text-[var(--color-ink)] num"
+              >
+                <span>Telescope PR #1671</span>
+                <ArrowUpRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <dl
+            class="pt-6 border-t border-[var(--color-rule)] grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 max-w-[62ch] m-0 text-sm"
+          >
+            <div class="space-y-0.5">
+              <dt class="text-xs font-medium text-[var(--color-muted)]">
+                {{ t.about.educationLabel }}
+              </dt>
+              <dd class="m-0 text-[var(--color-ink-2)] num">{{ t.about.education }}</dd>
+            </div>
+            <div class="space-y-0.5">
+              <dt class="text-xs font-medium text-[var(--color-muted)]">
+                {{ t.about.languagesLabel }}
+              </dt>
+              <dd class="m-0 text-[var(--color-ink-2)]">{{ t.about.languages }}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
-      <div
-        class="pt-4 border-t border-[var(--border-main)] flex items-center justify-between font-mono text-xs text-[var(--text-faint)]"
+      <!-- Verified CV measurement strip -->
+      <dl
+        class="mt-16 lg:mt-20 border-t border-[var(--color-ink)] grid grid-cols-2 lg:grid-cols-4 lg:divide-x divide-[var(--color-rule)] m-0"
       >
-        <span>{{ t.experience.heading }}</span>
-        <span
-          >0{{ (activeChapter === CHAPTER_IDX ? activeItemIndex : 0) + 1 }} / 0{{
-            t.experience.items.length
-          }}</span
+        <div
+          v-for="item in verifiedFigures"
+          :key="item.label"
+          class="py-7 px-4 odd:pl-0 lg:odd:pl-6 lg:first:pl-0 border-b border-[var(--color-rule)] space-y-2"
         >
-      </div>
+          <dd
+            class="m-0 font-display text-4xl sm:text-5xl text-[var(--color-ink)] num leading-none"
+          >
+            {{ item.value }}
+          </dd>
+          <dt class="text-xs font-medium text-[var(--color-muted)]">
+            {{ item.label }}
+          </dt>
+        </div>
+      </dl>
     </div>
   </section>
 </template>

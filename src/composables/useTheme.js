@@ -3,9 +3,13 @@ import { ref } from 'vue'
 const THEME_KEY = 'whoami_theme'
 
 function getInitialTheme() {
-  const saved = localStorage.getItem(THEME_KEY)
-  if (saved === 'light' || saved === 'dark') {
-    return saved
+  try {
+    const saved = localStorage.getItem(THEME_KEY)
+    if (saved === 'light' || saved === 'dark') {
+      return saved
+    }
+  } catch {
+    // Ignore storage access errors
   }
   return 'light'
 }
@@ -14,17 +18,17 @@ const theme = ref(getInitialTheme())
 
 function applyTheme(val) {
   const root = document.documentElement
-  if (val === 'dark') {
-    root.classList.add('dark')
-    root.classList.remove('light')
-  } else {
-    root.classList.remove('dark')
-    root.classList.add('light')
+  const mode = val === 'dark' ? 'dark' : 'light'
+  root.dataset.mode = mode
+  root.classList.toggle('dark', mode === 'dark')
+  root.classList.toggle('light', mode === 'light')
+  try {
+    localStorage.setItem(THEME_KEY, mode)
+  } catch {
+    // Ignore storage access errors
   }
-  localStorage.setItem(THEME_KEY, val)
 }
 
-// Apply initially
 applyTheme(theme.value)
 
 export function useTheme() {

@@ -3,7 +3,7 @@ export const profile = {
   name: 'Minh Ha',
   handle: '@haminh7036',
   title: 'Backend Engineer',
-  bio: 'Backend Engineer with 5+ years of production experience in PHP (Laravel) and MySQL. Sole Backend Engineer (Dec 2025 - Oct 2026) on a 60+ batch e-commerce platform (1M+ SKUs) and open-source contributor to Laravel Telescope. Daily Linux user on Arch Linux & CachyOS with niri, Ghostty, Fish Shell, and Neovim.',
+  bio: 'Backend Engineer with 5+ years of production experience in PHP (Laravel) and MySQL, scaling batch integrations (1M+ SKUs) and modernizing legacy platforms. Also building personal Go projects and contributing to Laravel Telescope.',
   location: 'Ho Chi Minh City, Vietnam',
   avatar: 'https://github.com/haminh7036.png',
   socials: {

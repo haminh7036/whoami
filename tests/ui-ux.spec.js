@@ -1,21 +1,23 @@
 import { test, expect } from '@playwright/test'
+import path from 'node:path'
 
-const ARTIFACT_DIR = '/home/minh/.gemini/antigravity-cli/brain/be84b803-7390-4bc7-8490-c5e4ce97167d'
+const SCREENSHOT_DIR = path.resolve('test-results/screenshots')
 
-test.describe('whoami — Swiss Editorial Single-Viewport UI/UX', () => {
-  test('1. Default Anti-Glare Light Mode, Dark Mode Toggle, and Zero Document Scrollbar', async ({
+test.describe('whoami — Studio Vertical Editorial UI/UX', () => {
+  test('1. Default Studio Light Mode, Vertical Scroll, Overflow Clip, and Dark Mode Persistence', async ({
     page
   }) => {
     await page.goto('/')
 
     const html = page.locator('html')
+    await expect(html).toHaveAttribute('data-mode', 'light')
     await expect(html).toHaveClass(/light/)
 
-    const bodyStyles = await page.evaluate(() => {
+    const lightState = await page.evaluate(() => {
       const style = window.getComputedStyle(document.body)
       return {
         bg: style.backgroundColor,
-        overflow: style.overflow,
+        overflowX: style.overflowX,
         scrollHeight: document.documentElement.scrollHeight,
         innerHeight: window.innerHeight,
         scrollWidth: document.documentElement.scrollWidth,
@@ -23,153 +25,139 @@ test.describe('whoami — Swiss Editorial Single-Viewport UI/UX', () => {
       }
     })
 
-    expect(bodyStyles.bg).toBe('rgb(246, 245, 241)')
-    expect(bodyStyles.overflow).toBe('hidden')
-    expect(bodyStyles.scrollHeight).toBe(bodyStyles.innerHeight)
-    expect(bodyStyles.scrollWidth).toBe(bodyStyles.innerWidth)
+    expect(lightState.overflowX).toBe('clip')
+    expect(lightState.scrollHeight).toBeGreaterThan(lightState.innerHeight)
+    expect(lightState.scrollWidth).toBe(lightState.innerWidth)
 
-    await page.screenshot({ path: `${ARTIFACT_DIR}/real_ch01_light.png` })
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, 'desktop-light-full.png'),
+      fullPage: true
+    })
 
-    // Toggle to Dark Mode (#111110 -> rgb(17, 17, 16))
+    // Toggle to Dark Mode and verify background changes and persists after reload
     await page.getByTestId('theme-toggle').click()
+    await expect(html).toHaveAttribute('data-mode', 'dark')
     await expect(html).toHaveClass(/dark/)
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 17, 16)')
 
-    await page.screenshot({ path: `${ARTIFACT_DIR}/real_ch01_dark.png` })
+    const darkBg = await page.evaluate(() => window.getComputedStyle(document.body).backgroundColor)
+    expect(darkBg).not.toBe(lightState.bg)
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, 'desktop-dark-full.png'),
+      fullPage: true
+    })
+
+    await page.reload()
+    await expect(html).toHaveAttribute('data-mode', 'dark')
+    await expect(html).toHaveClass(/dark/)
 
     // Switch back to Light Mode
     await page.getByTestId('theme-toggle').click()
+    await expect(html).toHaveAttribute('data-mode', 'light')
     await expect(html).toHaveClass(/light/)
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 245, 241)')
   })
 
-  test('2. Vim Keyboard Navigation (l/h, 1-5, j/k row selection, category reset, gg/G)', async ({
+  test('2. Section Navigation, Hash Sync, Keyboard Shortcuts, and Native Wheel Scroll', async ({
     page
   }) => {
     await page.goto('/')
-    const counter = page.getByTestId('chapter-counter')
-    await expect(counter).toHaveText('01 / 05')
 
-    await page.keyboard.press('l')
-    await expect(counter).toHaveText('02 / 05')
-    await page.waitForTimeout(550)
-    await page.screenshot({ path: `${ARTIFACT_DIR}/real_ch02_light.png` })
+    // Navbar link jumps to #projects and updates hash
+    await page.getByTestId('nav-chapter-03').click()
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#projects')
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
 
-    await page.keyboard.press('3')
-    await expect(counter).toHaveText('03 / 05')
-    await page.waitForTimeout(550)
+    // Native mouse wheel scrolls freely without lock
+    const beforeWheel = await page.evaluate(() => window.scrollY)
+    await page.mouse.wheel(0, 300)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(beforeWheel)
+
+    // Keyboard shortcuts: G jumps to #contact, gg returns to top
+    await page.keyboard.press('G')
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#contact')
+
+    await page.keyboard.press('g')
+    await page.keyboard.press('g')
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#overview')
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(80)
+
+    // Number shortcut 2 jumps to #experience
+    await page.keyboard.press('2')
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#experience')
+  })
+
+  test('3. Projects Filter, Active Proof Sheet Selection, and Verified External Links', async ({
+    page
+  }) => {
+    await page.goto('/#projects')
 
     const activeTitle = page.getByTestId('active-project-title')
     await expect(activeTitle).toHaveText('E-Commerce Batch Platform')
-    await page.screenshot({ path: `${ARTIFACT_DIR}/real_ch03_light.png` })
 
-    await page.keyboard.press('j')
+    // Select another project row
+    await page.getByTestId('project-row-1').click()
     await expect(activeTitle).toHaveText('Enterprise Contract & Document System')
 
-    await page.keyboard.press('j')
-    await page.keyboard.press('j')
-    await page.keyboard.press('j')
+    await page.getByTestId('project-row-4').click()
     await expect(activeTitle).toHaveText('whoami - Personal Portfolio')
 
+    // Filter by category resets selection to first matching item
     await page.getByTestId('filter-Company Work').click()
     await expect(activeTitle).toHaveText('E-Commerce Batch Platform')
+    await expect(page.locator('[data-testid^="project-row-"]')).toHaveCount(2)
 
     await page.getByTestId('filter-All').click()
+    await expect(page.locator('[data-testid^="project-row-"]')).toHaveCount(6)
 
-    await page.keyboard.press('4')
-    await expect(counter).toHaveText('04 / 05')
-    await page.waitForTimeout(550)
-    await page.screenshot({ path: `${ARTIFACT_DIR}/real_ch04_light.png` })
-
-    await page.keyboard.press('G')
-    await expect(counter).toHaveText('05 / 05')
-    await page.waitForTimeout(550)
-    await page.screenshot({ path: `${ARTIFACT_DIR}/real_ch05_light.png` })
-
-    await page.keyboard.press('g')
-    await page.keyboard.press('g')
-    await expect(counter).toHaveText('01 / 05')
+    // Verify key external links and rel safety attributes
+    const requiredHrefs = [
+      'https://github.com/haminh7036',
+      'https://www.linkedin.com/in/haminh7036',
+      'https://github.com/laravel/telescope/pull/1669',
+      'https://github.com/laravel/telescope/pull/1671',
+      'https://api.mingdev.io.vn/health',
+      'https://github.com/haminh7036/whoami',
+      'https://github.com/haminh7036/neovim-config'
+    ]
+    for (const href of requiredHrefs) {
+      const link = page.locator(`a[href="${href}"]`).first()
+      await expect(link).toBeAttached()
+      await expect(link).toHaveAttribute('rel', /noopener/)
+    }
   })
 
-  test('3. Discrete Mouse Wheel (2-Notch Smooth Charge) & Touchpad Inertia Cooldown', async ({
+  test('4. Mobile Responsive Layout (390x844 & 375x812), Above-the-Fold Hero, and Unclipped Titles', async ({
     page
   }) => {
-    await page.goto('/')
-    const counter = page.getByTestId('chapter-counter')
-    const topProgress = page.getByTestId('top-scroll-progress')
+    for (const vp of [
+      { width: 390, height: 844, name: 'mobile-390-light.png' },
+      { width: 375, height: 812, name: 'mobile-375-light.png' }
+    ]) {
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await page.goto('/')
 
-    await expect(counter).toHaveText('01 / 05')
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth
+      }))
+      expect(overflow.scrollWidth).toBe(overflow.innerWidth)
 
-    // Notch 1 (100px discrete mouse wheel) -> charges to exactly 50% and holds for normal human pause (300ms)
-    await page.mouse.wheel(0, 100)
-    await page.waitForTimeout(300)
-    const partialWidth = await topProgress.evaluate((el) => el.style.width)
-    expect(partialWidth).toBe('50%')
-    await expect(counter).toHaveText('01 / 05')
+      // Hero heading and primary button fit inside initial viewport
+      const h1Box = await page.locator('h1').boundingBox()
+      const ctaBox = await page.getByTestId('hero-view-projects').boundingBox()
+      expect(h1Box).not.toBeNull()
+      expect(ctaBox).not.toBeNull()
+      expect(h1Box.y + h1Box.height).toBeLessThanOrEqual(vp.height)
+      expect(ctaBox.y + ctaBox.height).toBeLessThanOrEqual(vp.height)
 
-    // Wait past decay window (650ms total) -> resets cleanly to 0%
-    await page.waitForTimeout(420)
-    const decayedWidth = await topProgress.evaluate((el) => el.style.width)
-    expect(decayedWidth).toBe('0%')
+      // Project titles do not use text-overflow: ellipsis truncation
+      const firstRowOverflow = await page
+        .getByTestId('project-row-0')
+        .locator('span.font-display')
+        .evaluate((el) => window.getComputedStyle(el).textOverflow)
+      expect(firstRowOverflow).not.toBe('ellipsis')
 
-    // Two normal mouse-wheel notches (250ms apart) -> switches cleanly to 02 / 05, while blocking extra inertia
-    await page.mouse.wheel(0, 100)
-    await page.waitForTimeout(200)
-    await page.mouse.wheel(0, 100)
-    // Extra inertia events immediately after:
-    await page.mouse.wheel(0, 100)
-    await page.mouse.wheel(0, 100)
-
-    await expect(counter).toHaveText('02 / 05')
-  })
-
-  test('4. Mobile Responsive Layout (390x844) & Horizontal Touch Swipe Navigation', async ({
-    page
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
-
-    const counter = page.getByTestId('chapter-counter')
-    await expect(counter).toHaveText('01 / 05')
-
-    // Verify no horizontal overflow on mobile viewport
-    const dimensions = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth
-    }))
-    expect(dimensions.scrollWidth).toBe(dimensions.innerWidth)
-
-    await page.screenshot({ path: `${ARTIFACT_DIR}/mobile_ch01_light.png` })
-
-    // Simulate horizontal touch swipe left (from x=320 to x=120) to advance to 02 / 05
-    await page.evaluate(() => {
-      const dispatchTouch = (type, x, y) => {
-        const touchObj = new window.Touch({
-          identifier: 1,
-          target: document.body,
-          clientX: x,
-          clientY: y
-        })
-        const touchEvent = new window.TouchEvent(type, {
-          cancelable: true,
-          bubbles: true,
-          touches: type === 'touchend' ? [] : [touchObj],
-          targetTouches: type === 'touchend' ? [] : [touchObj],
-          changedTouches: [touchObj]
-        })
-        window.dispatchEvent(touchEvent)
-      }
-      dispatchTouch('touchstart', 320, 400)
-      dispatchTouch('touchmove', 200, 402)
-      dispatchTouch('touchend', 120, 405)
-    })
-
-    await expect(counter).toHaveText('02 / 05')
-
-    // Tap '03' in mobile navbar to view Selected Work on mobile
-    await page.getByTestId('nav-chapter-03').click()
-    await expect(counter).toHaveText('03 / 05')
-    await page.waitForTimeout(550)
-    await page.screenshot({ path: `${ARTIFACT_DIR}/mobile_ch03_light.png` })
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, vp.name), fullPage: true })
+    }
   })
 })

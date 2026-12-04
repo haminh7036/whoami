@@ -1,51 +1,45 @@
 <script setup>
+import { profile } from '../data/portfolio.js'
+import { useI18n } from '../composables/useI18n.js'
 import { useNavigation } from '../composables/useNavigation.js'
 
-const { chapters, currentChapter, targetChapter, scrollProgress } = useNavigation()
+const { t } = useI18n()
+const { goToSection } = useNavigation()
+
+function scrollTop(e) {
+  e.preventDefault()
+  goToSection(0)
+}
 </script>
 
 <template>
-  <footer
-    class="shrink-0 border-t border-[var(--border-main)] bg-[var(--bg-main)] relative z-30 select-none"
-  >
-    <div
-      class="max-w-[1440px] mx-auto px-4 sm:px-12 h-11 flex items-center justify-between gap-2 sm:gap-4 font-mono text-[11px] sm:text-xs"
-    >
-      <!-- Left: Quiet Keyboard Hints -->
-      <div class="hidden md:flex items-center gap-5 text-[var(--text-muted)]">
-        <span><strong class="text-[var(--text-main)] font-medium">[j/k]</strong> select row</span>
-        <span>
-          <strong class="text-[var(--text-main)] font-medium">[h/l]</strong> prev/next chapter
-        </span>
-        <span><strong class="text-[var(--text-main)] font-medium">[1-5]</strong> jump</span>
-        <span><strong class="text-[var(--text-main)] font-medium">[gg/G]</strong> ends</span>
-        <span><strong class="text-[var(--text-main)] font-medium">[enter]</strong> open</span>
-      </div>
-      <div class="md:hidden text-[var(--text-muted)] truncate">
-        <span>Swipe ←/→ or tap 01–05</span>
-      </div>
-
-      <!-- Right: Scroll-Charge Indicator & Chapter Counter -->
-      <div class="flex items-center gap-3 sm:gap-4 ml-auto shrink-0">
-        <span class="hidden sm:inline text-[var(--text-muted)]" data-testid="footer-next-label">
-          Next: {{ targetChapter.index }} / {{ targetChapter.label }}
-        </span>
-
-        <!-- Mini Architectural Progress Bar -->
+  <footer class="proof-surface border-t-2 border-[var(--color-ink)] py-14 sm:py-16">
+    <div class="page-wrap space-y-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div
-          class="w-20 sm:w-36 h-1 bg-[var(--border-main)] overflow-hidden"
-          aria-label="Scroll transition progress"
+          class="font-display text-4xl sm:text-6xl tracking-[-0.022em] text-[var(--color-ink)] leading-none"
         >
-          <div
-            data-testid="bottom-scroll-progress"
-            class="h-full bg-[var(--border-strong)] transition-[width] duration-150 ease-out"
-            :style="{ width: `${scrollProgress}%` }"
-          ></div>
+          {{ profile.name }}
         </div>
 
-        <span class="font-bold text-[var(--text-main)]" data-testid="chapter-counter">
-          {{ currentChapter.index }} / 0{{ chapters.length }}
-        </span>
+        <a
+          href="#overview"
+          class="studio-link text-sm font-medium text-[var(--color-ink)] min-h-[44px] inline-flex items-center self-start sm:self-end no-print"
+          @click="scrollTop"
+        >
+          Back to top
+        </a>
+      </div>
+
+      <div
+        class="pt-6 border-t border-[var(--color-rule)] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs font-medium text-[var(--color-muted)]"
+      >
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>{{ t.footer.builtWith }}</span>
+          <span class="hidden md:inline text-[var(--color-rule)]" aria-hidden="true">/</span>
+          <span class="hidden md:inline num">Keys: 1 to 5 jump sections, gg top, G bottom</span>
+        </div>
+        <div class="num">{{ profile.name }}, 2026</div>
       </div>
     </div>
   </footer>

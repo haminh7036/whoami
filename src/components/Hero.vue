@@ -1,161 +1,277 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { profile } from '../data/portfolio.js'
 import { useI18n } from '../composables/useI18n.js'
 import { useNavigation } from '../composables/useNavigation.js'
 
 const { t } = useI18n()
-const { goToChapter } = useNavigation()
-const copied = ref(false)
+const { goToSection } = useNavigation()
 
+const wordmarkRef = ref(null)
+const frameRef = ref(null)
+const copyState = ref('idle') // 'idle' | 'copied' | 'failed'
 const emailAddress = computed(() => (profile.socials?.email || '').replace(/^mailto:/, ''))
 
-async function copyEmail() {
-  try {
-    if (!emailAddress.value) return
-    await navigator.clipboard.writeText(emailAddress.value)
-    copied.value = true
-    setTimeout(() => {
-      copied.value = false
-    }, 2000)
-  } catch {
-    // Graceful fallback for restricted clipboard permissions
+const metrics = ref({
+  measured: false,
+  fontSizePx: 0,
+  widthPx: 0,
+  heightPx: 0,
+  capPx: 0,
+  xHeightPx: 0,
+  descenderPx: 0,
+  capTopPct: 18,
+  xTopPct: 44,
+  baseTopPct: 80,
+  descTopPct: 95
+})
+
+let resizeObserver = null
+let copyTimer = null
+
+function measureWordmark() {
+  const el = wordmarkRef.value
+  const frame = frameRef.value
+  if (!el || !frame) return
+
+  const cs = window.getComputedStyle(el)
+  const fontSize = parseFloat(cs.fontSize) || 0
+  const rect = el.getBoundingClientRect()
+  if (!fontSize || !rect.height) return
+
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  let capPx = Math.round(fontSize * 0.7)
+  let xHeightPx = Math.round(fontSize * 0.49)
+  let ascentPx = fontSize * 0.78
+  let descentPx = fontSize * 0.22
+
+  if (ctx) {
+    ctx.font = `${cs.fontWeight} ${fontSize}px ${cs.fontFamily}`
+    const full = ctx.measureText(profile.name)
+    const cap = ctx.measureText('H')
+    const ex = ctx.measureText('x')
+    const desc = ctx.measureText('pg')
+
+    if (cap.actualBoundingBoxAscent > 0) {
+      capPx = Math.round(cap.actualBoundingBoxAscent)
+    }
+    if (ex.actualBoundingBoxAscent > 0) {
+      xHeightPx = Math.round(ex.actualBoundingBoxAscent)
+    }
+    if (full.fontBoundingBoxAscent > 0) {
+      ascentPx = full.fontBoundingBoxAscent
+      descentPx = full.fontBoundingBoxDescent || descentPx
+    } else if (cap.actualBoundingBoxAscent > 0) {
+      ascentPx = cap.actualBoundingBoxAscent * 1.12
+      descentPx = desc.actualBoundingBoxDescent || descentPx
+    }
+  }
+
+  const totalEm = ascentPx + descentPx
+  const halfLeading = (rect.height - totalEm) / 2
+  const baselinePx = halfLeading + ascentPx
+  const descVisualPx = Math.min(descentPx, fontSize * 0.24)
+  const clampPct = (v) => Math.max(1, Math.min(99, Number(v.toFixed(1))))
+
+  metrics.value = {
+    measured: true,
+    fontSizePx: Math.round(fontSize),
+    widthPx: Math.round(rect.width),
+    heightPx: Math.round(rect.height),
+    capPx,
+    xHeightPx,
+    descenderPx: Math.round(descentPx),
+    capTopPct: clampPct(((baselinePx - capPx) / rect.height) * 100),
+    xTopPct: clampPct(((baselinePx - xHeightPx) / rect.height) * 100),
+    baseTopPct: clampPct((baselinePx / rect.height) * 100),
+    descTopPct: clampPct(((baselinePx + descVisualPx) / rect.height) * 100)
   }
 }
 
-const sysRows = computed(() => [
-  { label: 'OS', value: t.value.sysinfo.os },
-  { label: 'WM / DE', value: t.value.sysinfo.wm },
-  { label: 'Shell', value: t.value.sysinfo.shell },
-  { label: 'Term / Editor', value: `${t.value.sysinfo.term} · ${t.value.sysinfo.editor}` },
-  { label: 'Focus', value: t.value.sysinfo.focus }
-])
+async function copyEmail() {
+  if (copyTimer) clearTimeout(copyTimer)
+  try {
+    if (!emailAddress.value || !navigator.clipboard?.writeText) {
+      copyState.value = 'failed'
+      return
+    }
+    await navigator.clipboard.writeText(emailAddress.value)
+    copyState.value = 'copied'
+    copyTimer = setTimeout(() => {
+      copyState.value = 'idle'
+    }, 2200)
+  } catch {
+    copyState.value = 'failed'
+    copyTimer = setTimeout(() => {
+      copyState.value = 'idle'
+    }, 3500)
+  }
+}
+
+const copyLabel = computed(() => {
+  if (copyState.value === 'copied') return t.value.hero.emailCopied
+  if (copyState.value === 'failed') return emailAddress.value
+  return t.value.hero.copyEmail
+})
+
+const copyAnnouncement = computed(() => {
+  if (copyState.value === 'copied')
+    return `Email address ${emailAddress.value} copied to clipboard.`
+  if (copyState.value === 'failed')
+    return `Clipboard unavailable. Email address is ${emailAddress.value}.`
+  return ''
+})
+
+function onProjectsClick(e) {
+  e.preventDefault()
+  goToSection(2)
+}
+
+onMounted(() => {
+  measureWordmark()
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(measureWordmark).catch(() => {})
+  }
+  if (typeof window.ResizeObserver === 'function' && wordmarkRef.value) {
+    resizeObserver = new window.ResizeObserver(measureWordmark)
+    resizeObserver.observe(wordmarkRef.value)
+  }
+})
+
+onUnmounted(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+  if (copyTimer) clearTimeout(copyTimer)
+})
 </script>
 
 <template>
   <section
+    id="overview"
     aria-label="Overview"
-    class="min-h-full lg:h-full max-w-[1440px] mx-auto px-4 sm:px-12 grid grid-cols-1 lg:grid-cols-12"
+    class="proof-surface proof-surface--fade border-b-2 border-[var(--color-ink)]"
   >
-    <!-- Left Column (Cols 1-4 on Desktop, Second on Mobile): Identity & System Specification -->
     <div
-      class="order-2 lg:order-1 lg:col-span-4 py-6 lg:py-12 lg:pr-10 border-t lg:border-t-0 lg:border-r border-[var(--border-main)] flex flex-col justify-between gap-8"
+      class="page-wrap min-h-[min(calc(100svh-4rem),38rem)] sm:min-h-[min(calc(100svh-4rem),52.25rem)] flex flex-col justify-between py-6 sm:py-10 lg:py-12 gap-6 sm:gap-8"
     >
-      <div class="space-y-6">
-        <p class="font-mono text-xs tracking-[0.14em] uppercase text-[var(--text-muted)]">
-          01 / OVERVIEW
-        </p>
-
-        <div class="flex items-center gap-4">
-          <img
-            :src="profile.avatar"
-            :alt="profile.name"
-            class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border border-[var(--border-main)] grayscale-[15%]"
-            loading="eager"
-          />
-          <div class="space-y-1">
-            <div class="font-mono text-xs font-bold text-[var(--text-main)]">
-              {{ profile.handle }}
-            </div>
-            <div class="font-mono text-xs text-[var(--text-muted)]">
-              {{ t.hero.location }}
-            </div>
-            <div
-              class="inline-flex items-center gap-2 pt-1 font-mono text-xs text-[var(--text-main)]"
-            >
-              <span class="w-2 h-2 rounded-full bg-[var(--accent-primary)]"></span>
-              <span>{{ t.hero.status }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Architectural Spec Table -->
-      <div class="space-y-2">
-        <div
-          class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-faint)] pb-2 border-b border-[var(--border-main)]"
-        >
-          Environment Specification
-        </div>
-        <dl class="divide-y divide-[var(--border-main)] font-mono text-xs">
-          <div
-            v-for="row in sysRows"
-            :key="row.label"
-            class="py-2.5 flex items-baseline justify-between gap-4"
-          >
-            <dt class="text-[var(--text-muted)]">{{ row.label }}</dt>
-            <dd class="text-[var(--text-main)] font-medium text-right">{{ row.value }}</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-
-    <!-- Right Column (Cols 5-12 on Desktop, First on Mobile): Editorial Statement & Primary Actions -->
-    <div
-      class="order-1 lg:order-2 lg:col-span-8 py-6 lg:py-12 lg:pl-12 flex flex-col justify-between gap-6 lg:gap-8"
-    >
-      <div class="space-y-6 my-auto">
-        <p class="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {{ t.hero.greeting }} {{ profile.name }} — {{ t.hero.title }}
-        </p>
-
-        <h1
-          class="text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-tight leading-[1.04] text-[var(--text-main)]"
-        >
-          {{ profile.name }}
-        </h1>
-
-        <p class="text-xl sm:text-2xl font-medium text-[var(--text-muted)] tracking-tight">
-          {{ t.hero.title }} · {{ t.sysinfo.focus }}
-        </p>
-
-        <p class="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-2xl pt-2">
-          {{ t.hero.bio }}
-        </p>
-      </div>
-
-      <!-- Editorial Action Bar -->
+      <!-- Proof strip annotation (decorative measurement meta) -->
       <div
-        class="pt-6 border-t border-[var(--border-main)] flex flex-wrap items-center justify-between gap-6 font-mono text-xs sm:text-sm"
+        aria-hidden="true"
+        class="pb-3 border-b border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-xs font-medium text-[var(--color-muted)] num"
       >
-        <div class="flex flex-wrap items-center gap-6 sm:gap-8">
-          <button
-            type="button"
-            data-testid="hero-view-projects"
-            class="font-bold text-[var(--text-main)] border-b-2 border-[var(--accent-primary)] pb-1 hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
-            @click="goToChapter(2, 0)"
+        <span>Portfolio proof</span>
+        <span class="hidden md:inline">
+          Hedvig Letters Serif<template v-if="metrics.measured"
+            >, {{ metrics.fontSizePx }} px</template
           >
-            03 / {{ t.hero.viewProjects }} →
-          </button>
+        </span>
+        <span>{{ t.hero.status }}</span>
+      </div>
+
+      <!-- Measured wordmark proof sheet -->
+      <div class="relative flex items-center gap-5 my-auto py-4 sm:py-6">
+        <span class="hidden lg:block reg-target shrink-0" aria-hidden="true"></span>
+
+        <div
+          ref="frameRef"
+          class="crop flex-1 min-w-0 border border-[var(--color-guide)] px-5 sm:px-10 lg:px-14 py-8 sm:py-12 lg:py-14 relative"
+        >
+          <!-- Corner clear-space squares proportional to x-height -->
+          <span
+            aria-hidden="true"
+            class="hidden md:block guide-clear-box absolute top-0 left-0 w-10 h-10 pointer-events-none"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="hidden md:block guide-clear-box absolute top-0 right-0 w-10 h-10 pointer-events-none"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="hidden md:block guide-clear-box absolute bottom-0 left-0 w-10 h-10 pointer-events-none"
+          ></span>
+          <span
+            aria-hidden="true"
+            class="hidden md:block guide-clear-box absolute bottom-0 right-0 w-10 h-10 pointer-events-none"
+          ></span>
+
+          <div class="relative inline-block w-full text-center">
+            <!-- Real measured horizontal construction guides -->
+            <div aria-hidden="true" class="absolute inset-0 pointer-events-none">
+              <div
+                class="guide-rule w-full absolute left-0"
+                :style="{ top: `${metrics.capTopPct}%` }"
+              ></div>
+              <div
+                class="guide-rule w-full absolute left-0 opacity-65"
+                :style="{ top: `${metrics.xTopPct}%` }"
+              ></div>
+              <div
+                class="guide-rule w-full absolute left-0"
+                :style="{ top: `${metrics.baseTopPct}%` }"
+              ></div>
+              <div
+                class="guide-rule w-full absolute left-0 opacity-50"
+                :style="{ top: `${metrics.descTopPct}%` }"
+              ></div>
+            </div>
+
+            <h1
+              ref="wordmarkRef"
+              class="relative inline-block text-[clamp(3.6rem,12vw,10rem)] leading-[1.24] tracking-[-0.022em] text-[var(--color-ink)] select-text"
+            >
+              {{ profile.name }}
+            </h1>
+          </div>
+        </div>
+
+        <!-- Live font metric readouts (real pixel measurements) -->
+        <div
+          v-if="metrics.measured"
+          aria-hidden="true"
+          class="hidden xl:flex flex-col justify-between self-stretch py-6 text-xs font-medium text-[var(--color-muted)] num whitespace-nowrap shrink-0"
+        >
+          <span>Cap {{ metrics.capPx }} px</span>
+          <span>x-height {{ metrics.xHeightPx }} px</span>
+          <span>Width {{ metrics.widthPx }} px</span>
+          <span>Desc {{ metrics.descenderPx }} px</span>
+        </div>
+
+        <span class="hidden lg:block reg-target shrink-0" aria-hidden="true"></span>
+      </div>
+
+      <!-- Bottom ledge: one sentence + two printed actions -->
+      <div
+        class="pt-6 border-t border-[var(--color-rule)] grid grid-cols-1 md:grid-cols-12 items-end gap-6"
+      >
+        <p
+          class="md:col-span-6 text-[var(--text-lead)] leading-[1.45] text-[var(--color-ink-2)] max-w-[40ch]"
+        >
+          Backend engineer building PHP, Laravel, MySQL, and Go systems.
+        </p>
+
+        <div class="md:col-span-6 flex flex-wrap items-center md:justify-end gap-5">
+          <a
+            href="#projects"
+            data-testid="hero-view-projects"
+            class="btn btn--primary crop crop--sm"
+            @click="onProjectsClick"
+          >
+            {{ t.hero.viewProjects }}
+          </a>
 
           <button
             type="button"
             data-testid="hero-copy-email"
-            class="text-[var(--text-muted)] hover:text-[var(--text-main)] pb-1 border-b border-transparent hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            class="btn crop crop--sm"
             @click="copyEmail"
           >
-            {{ copied ? t.hero.emailCopied : t.hero.copyEmail }} ({{ emailAddress }})
+            {{ copyLabel }}
           </button>
-        </div>
 
-        <div class="flex items-center gap-6">
-          <a
-            :href="profile.socials.github"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-[var(--text-main)] hover:text-[var(--accent-primary)] transition-colors"
-          >
-            GitHub ↗
-          </a>
-          <a
-            v-if="profile.socials.linkedin"
-            :href="profile.socials.linkedin"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-[var(--text-main)] hover:text-[var(--accent-primary)] transition-colors"
-          >
-            LinkedIn ↗
-          </a>
+          <span class="sr-only" role="status" aria-live="polite">{{ copyAnnouncement }}</span>
         </div>
       </div>
     </div>

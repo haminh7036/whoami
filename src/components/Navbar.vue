@@ -4,94 +4,92 @@ import { useNavigation } from '../composables/useNavigation.js'
 import { profile } from '../data/portfolio.js'
 
 const { theme, toggleTheme } = useTheme()
-const { chapters, activeChapter, scrollProgress, goToChapter } = useNavigation()
+const { chapters, activeChapter, goToSection } = useNavigation()
+
+function onNavClick(idx, e) {
+  e.preventDefault()
+  goToSection(idx)
+}
 </script>
 
 <template>
-  <header class="shrink-0 border-b border-[var(--border-main)] bg-[var(--bg-main)] relative z-30">
-    <!-- Top 3px Scroll-Charge Hairline Bar -->
-    <div class="h-[3px] w-full bg-[var(--border-main)] overflow-hidden">
-      <div
-        data-testid="top-scroll-progress"
-        class="h-full bg-[var(--border-strong)] transition-[width] duration-150 ease-out"
-        :style="{ width: `${scrollProgress}%` }"
-      ></div>
-    </div>
-
-    <div
-      class="max-w-[1440px] mx-auto px-4 sm:px-12 h-14 flex items-center justify-between gap-2 sm:gap-4"
-    >
-      <!-- Left: Editorial Identity -->
-      <button
-        type="button"
-        class="flex items-baseline gap-3 text-left cursor-pointer group focus:outline-none shrink-0"
-        @click="goToChapter(0, 0)"
+  <header
+    class="proof-surface sticky top-0 z-[var(--z-sticky-nav)] border-b border-[var(--color-rule)] no-print"
+  >
+    <div class="page-wrap h-16 flex items-center justify-between gap-4">
+      <a
+        href="#overview"
+        class="min-h-[44px] inline-flex items-baseline gap-3 text-[var(--color-ink)] no-underline shrink-0 whitespace-nowrap"
+        @click="onNavClick(0, $event)"
       >
-        <span class="text-sm sm:text-base font-bold tracking-tight text-[var(--text-main)]">
-          {{ profile.name }}
+        <span class="font-display text-lg tracking-[-0.015em]">{{ profile.name }}</span>
+        <span class="hidden lg:inline text-xs font-medium text-[var(--color-muted)]">
+          {{ profile.title }}
         </span>
-        <span class="hidden lg:inline font-mono text-xs text-[var(--text-muted)]">
-          {{ profile.title }} · {{ profile.location }}
-        </span>
-      </button>
+      </a>
 
-      <!-- Center / Right: Numbered Chapter Index -->
-      <div class="flex items-center gap-3 sm:gap-7">
-        <nav aria-label="Chapters" class="flex items-center gap-2.5 sm:gap-6">
-          <button
+      <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+        <nav aria-label="Primary" class="hidden sm:flex items-center gap-5 lg:gap-7">
+          <a
             v-for="(chap, idx) in chapters"
             :key="chap.id"
-            type="button"
+            :href="`#${chap.id}`"
             :data-testid="`nav-chapter-${chap.index}`"
-            class="relative py-1 flex items-baseline gap-1 sm:gap-1.5 cursor-pointer transition-colors focus:outline-none"
+            :aria-current="activeChapter === idx ? 'location' : undefined"
+            class="min-h-[44px] inline-flex items-center text-sm font-medium whitespace-nowrap no-underline border-b-2 transition-colors"
             :class="
               activeChapter === idx
-                ? 'text-[var(--text-main)] font-bold'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                ? 'text-[var(--color-ink)] border-[var(--color-accent)]'
+                : 'text-[var(--color-muted)] border-transparent hover:text-[var(--color-ink)] hover:border-[var(--color-accent)]'
             "
-            @click="goToChapter(idx, 0)"
+            @click="onNavClick(idx, $event)"
           >
-            <span
-              class="font-mono text-[11px]"
-              :class="
-                activeChapter === idx
-                  ? 'text-[var(--text-main)] font-bold'
-                  : 'text-[var(--text-faint)]'
-              "
-            >
-              {{ chap.index }}
-            </span>
-            <span class="text-xs sm:text-sm hidden md:inline whitespace-nowrap">
-              {{ chap.label }}
-            </span>
-
-            <!-- Active Terracotta Micro-Dot -->
-            <span
-              v-if="activeChapter === idx"
-              data-testid="active-chapter-dot"
-              class="-bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] absolute"
-            ></span>
-          </button>
+            {{ chap.label }}
+          </a>
         </nav>
 
-        <span class="h-3.5 w-[1px] bg-[var(--border-main)]" aria-hidden="true"></span>
+        <nav aria-label="Compact sections" class="flex sm:hidden items-center gap-2">
+          <a
+            v-for="(chap, idx) in chapters"
+            :key="`m-${chap.id}`"
+            :href="`#${chap.id}`"
+            :aria-label="chap.label"
+            :aria-current="activeChapter === idx ? 'location' : undefined"
+            class="min-h-[44px] px-1 inline-flex items-center text-xs font-medium num whitespace-nowrap no-underline border-b-2 transition-colors"
+            :class="
+              activeChapter === idx
+                ? 'text-[var(--color-ink)] border-[var(--color-accent)]'
+                : 'text-[var(--color-muted)] border-transparent'
+            "
+            @click="onNavClick(idx, $event)"
+          >
+            {{ chap.index }}
+          </a>
+        </nav>
 
-        <!-- Minimal Theme Toggle -->
+        <span
+          class="hidden sm:inline-block h-4 w-[1px] bg-[var(--color-rule)]"
+          aria-hidden="true"
+        ></span>
+
         <button
           type="button"
           data-testid="theme-toggle"
-          class="font-mono text-[11px] sm:text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer transition-colors focus:outline-none shrink-0"
+          class="min-h-[44px] px-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-ink)] border border-[var(--color-rule)] rounded-[2px] bg-[var(--color-paper-hi)] hover:border-[var(--color-ink)] cursor-pointer transition-colors shrink-0 whitespace-nowrap"
           :aria-label="'Toggle theme, current: ' + theme"
+          :aria-pressed="theme === 'dark'"
           @click="toggleTheme"
         >
-          <span :class="theme === 'light' ? 'text-[var(--text-main)] font-semibold' : ''">
-            Light
-          </span>
-          <span class="text-[var(--text-faint)] mx-0.5">/</span>
-          <span :class="theme === 'dark' ? 'text-[var(--text-main)] font-semibold' : ''">
-            Dark
-          </span>
+          <span>{{ theme === 'dark' ? 'Light' : 'Dark' }}</span>
         </button>
+
+        <a
+          href="#contact"
+          class="hidden md:inline-flex items-center min-h-[44px] px-4 text-sm font-medium text-[var(--color-ink)] border border-[var(--color-ink)] rounded-[2px] bg-[var(--color-paper-hi)] hover:bg-[var(--color-paper-2)] no-underline transition-colors whitespace-nowrap shrink-0"
+          @click="onNavClick(4, $event)"
+        >
+          Email
+        </a>
       </div>
     </div>
   </header>

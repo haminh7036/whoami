@@ -1,22 +1,47 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minh Ha | Portfolio</title>
-    <meta name="description" content="Personal Portfolio of Minh Ha - Backend Engineer" />
-    <!-- Fonts -->
+    <title>Minh Ha | Backend Engineer</title>
+    <meta
+      name="description"
+      content="Personal portfolio of Minh Ha, Backend Engineer working with PHP (Laravel), MySQL, Go, and Linux in Ho Chi Minh City, Vietnam."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Minh Ha | Backend Engineer" />
+    <meta
+      property="og:description"
+      content="Backend Engineer with 5+ years of production experience in PHP (Laravel) and MySQL, plus Go and Linux systems."
+    />
+    <meta property="og:image" content="https://github.com/haminh7036.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Minh Ha | Backend Engineer" />
+    <meta
+      name="twitter:description"
+      content="Backend Engineer working with PHP (Laravel), MySQL, Go, and Linux."
+    />
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('whoami_theme')
+          var mode = saved === 'dark' ? 'dark' : 'light'
+          var root = document.documentElement
+          root.dataset.mode = mode
+          root.classList.add(mode)
+          root.classList.remove(mode === 'dark' ? 'light' : 'dark')
+        } catch (e) {}
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Hedvig+Letters+Serif:opsz@12..24&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body
-    class="bg-[var(--bg-main)] text-[var(--text-main)] font-sans antialiased selection:bg-[var(--accent-primary)] selection:text-white overflow-hidden"
-  >
+  <body class="bg-[var(--color-paper)] text-[var(--color-ink-2)] antialiased">
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
     <!-- Cloudflare Web Analytics -->
