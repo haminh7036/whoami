@@ -62,19 +62,42 @@ test.describe('whoami — Studio Vertical Editorial UI/UX', () => {
   }) => {
     await page.goto('/')
 
+    const backToTop = page.getByTestId('back-to-top')
+    await expect(backToTop).toHaveCount(0)
+
     // Navbar link jumps to #projects and updates hash
     await page.getByTestId('nav-chapter-03').click()
     await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#projects')
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
+    await expect(backToTop).toBeVisible()
+
+    const headerState = await page.locator('header').evaluate((el) => ({
+      position: window.getComputedStyle(el).position,
+      top: Math.round(el.getBoundingClientRect().top)
+    }))
+    expect(headerState.position).toBe('sticky')
+    expect(headerState.top).toBe(0)
 
     // Native mouse wheel scrolls freely without lock
     const beforeWheel = await page.evaluate(() => window.scrollY)
     await page.mouse.wheel(0, 300)
     await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(beforeWheel)
 
+    // Floating back-to-top button returns to top and hides itself
+    await backToTop.click()
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#overview')
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(80)
+    await expect(backToTop).toHaveCount(0)
+
     // Keyboard shortcuts: G jumps to #contact, gg returns to top
     await page.keyboard.press('G')
     await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#contact')
+
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' })
+    })
+    await expect(page.locator('footer')).toBeInViewport()
+    await expect(backToTop).toHaveCount(0)
 
     await page.keyboard.press('g')
     await page.keyboard.press('g')

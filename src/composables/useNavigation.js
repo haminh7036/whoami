@@ -36,6 +36,14 @@ function goToSection(index, updateHash = true) {
   }
 }
 
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  activeChapter.value = 0
+  if (window.location.hash !== '#overview') {
+    window.history.replaceState(null, '', '#overview')
+  }
+}
+
 function syncFromHash() {
   const hash = window.location.hash.replace(/^#/, '')
   if (!hash) return
@@ -63,9 +71,7 @@ function handleKeyDown(e) {
     if (now - lastGKeyTime < 400) {
       e.preventDefault()
       lastGKeyTime = 0
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-      activeChapter.value = 0
-      window.history.replaceState(null, '', '#overview')
+      scrollToTop()
     } else {
       lastGKeyTime = now
     }
@@ -129,6 +135,7 @@ export function useNavigation() {
     chapters,
     activeChapter,
     goToSection,
+    scrollToTop,
     mountNavigation,
     unmountNavigation
   }

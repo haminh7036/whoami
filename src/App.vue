@@ -8,6 +8,7 @@ import Projects from './components/Projects.vue'
 import Skills from './components/Skills.vue'
 import Contact from './components/Contact.vue'
 import Footer from './components/Footer.vue'
+import BackToTop from './components/BackToTop.vue'
 import { useNavigation } from './composables/useNavigation.js'
 
 const { mountNavigation, unmountNavigation } = useNavigation()
@@ -34,5 +35,6 @@ onUnmounted(() => {
       <Contact />
     </main>
     <Footer />
+    <BackToTop />
   </div>
 </template>
