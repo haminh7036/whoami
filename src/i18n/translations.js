@@ -97,7 +97,7 @@ export const translations = {
           title: 'E-Commerce Batch Platform',
           description:
             'High-volume batch sync platform (60+ jobs, 1M+ SKUs) and internal staff portal for Japanese marketplaces. Migrated from PHP 5.6 / Laravel 5.2 to PHP 8.4 / Laravel 12, with automated maintenance pause/resume and browser automation for partner portals.',
-          tags: ['PHP 8.4', 'Laravel 12', 'MySQL', 'Inertia.js', 'Docker'],
+          tags: ['PHP 8.4', 'Laravel 12', 'MySQL', 'Vue.js', 'Inertia.js', 'Docker'],
           category: 'Company Work',
           private: true,
           github: '',
